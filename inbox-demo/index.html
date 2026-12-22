@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Inbox Agent — triage and drafts</title>
+<style>
+  :root { --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --accent:#4338ca; --bg:#f8fafc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width:1040px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:22px; }
+  .bar { display:flex; gap:8px; margin-bottom:18px; }
+  button { padding:10px 16px; border:0; border-radius:9px; font-size:14px; cursor:pointer; }
+  .primary { background:var(--accent); color:#fff; }
+  .ghost { background:#fff; border:1px solid var(--line); color:#374151; }
+  .layout { display:grid; grid-template-columns: 380px 1fr; gap:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .row { padding:11px 10px; border-radius:10px; cursor:pointer; border:1px solid transparent; }
+  .row:hover { background:#f8fafc; }
+  .row.active { background:#eef2ff; border-color:#c7d2fe; }
+  .from { font-size:13px; font-weight:600; }
+  .subj { font-size:13px; color:#374151; margin-top:2px; }
+  .meta { display:flex; gap:6px; align-items:center; margin-top:6px; }
+  .tag { font-size:11px; padding:1px 7px; border-radius:999px; background:#f1f5f9; color:#334155; }
+  .tag.lead { background:#ecfdf5; color:#047857; }
+  .tag.complaint { background:#fef2f2; color:#b91c1c; }
+  .tag.question { background:#eff6ff; color:#1d4ed8; }
+  .tag.billing { background:#fefce8; color:#a16207; }
+  .tag.noise { background:#f3f4f6; color:#9ca3af; }
+  .pri { font-size:11px; color:#b45309; }
+  .body { white-space:pre-wrap; font-size:14px; background:#f9fafb; border:1px solid var(--line); border-radius:10px; padding:12px; margin:12px 0; }
+  .draft { white-space:pre-wrap; font-size:14px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 10px; font-weight:600; }
+  .empty { color:var(--muted); font-size:14px; }
+  .out { margin-top:10px; font-size:13px; color:#047857; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Inbox Agent</h1>
+  <div class="sub">Six real-shaped emails. Classified, prioritised, drafted — nothing sent without a human.</div>
+
+  <div class="bar">
+    <button class="primary" id="scan">Scan inbox</button>
+    <button class="ghost" id="export">Approve all drafts &amp; export</button>
+  </div>
+  <div class="out" id="out"></div>
+
+  <div class="layout">
+    <div class="card" id="list"><div class="empty">点 “Scan inbox” 开始。</div></div>
+    <div class="card" id="detail"><div class="empty">选中左边任意一封邮件。</div></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => (s||'').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let items = [], current = null;
+
+function renderList() {
+  $('list').innerHTML = items.map((it, i) => `
+    <div class="row ${current === i ? 'active' : ''}" data-i="${i}">
+      <div class="from">${esc(it.from.split('<')[0].trim())}</div>
+      <div class="subj">${esc(it.subject)}</div>
+      <div class="meta">
+        <span class="tag ${it.label}">${it.label}</span>
+        ${it.priority === 'high' ? '<span class="pri">● needs a human</span>' : ''}
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('.row').forEach(el => el.onclick = () => { current = +el.dataset.i; renderList(); renderDetail(); });
+}
+
+function renderDetail() {
+  const it = items[current];
+  if (!it) return;
+  $('detail').innerHTML = `
+    <h2>Message</h2>
+    <div class="from">${esc(it.from)}</div>
+    <div class="subj">${esc(it.subject)}</div>
+    <div class="body">${esc(it.body)}</div>
+    <h2>Suggested reply · ${it.label} · ${it.priority} priority</h2>
+    <div class="draft">${it.draft ? esc(it.draft) : '<span class="empty">这类邮件不生成草稿。</span>'}</div>`;
+}
+
+$('scan').onclick = async () => {
+  items = await (await fetch('/api/scan')).json();
+  current = 0; renderList(); renderDetail();
+  $('out').textContent = `已分类 ${items.length} 封，${items.filter(x => x.priority === 'high').length} 封需要今天处理。`;
+};
+
+$('export').onclick = async () => {
+  const res = await fetch('/api/export', {method:'POST'});
+  const data = await res.json();
+  $('out').textContent = '已导出：' + data.files.join('  ·  ');
+};
+</script>
+</body>
+</html>

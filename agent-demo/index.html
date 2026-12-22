@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Internal Agent — research to approved action</title>
+<style>
+  :root { --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --accent:#0f766e; --bg:#f8fafc; --ok:#16a34a; --warn:#b45309; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width:900px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:24px; }
+  .bar { display:flex; gap:8px; }
+  input { flex:1; padding:12px 14px; border:1px solid var(--line); border-radius:10px; font-size:15px; background:#fff; }
+  button { padding:12px 18px; border:0; border-radius:10px; font-size:15px; cursor:pointer; }
+  .primary { background:var(--accent); color:#fff; }
+  .ghost { background:#fff; border:1px solid var(--line); color:#374151; }
+  button:disabled { opacity:.5; cursor:default; }
+  .cols { display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-top:20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 12px; font-weight:600; }
+  .step { display:flex; gap:10px; padding:9px 0; border-bottom:1px dashed var(--line); font-size:14px; }
+  .step:last-child { border-bottom:0; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--ok); margin-top:8px; flex:none; }
+  .dot.wait { background:var(--warn); }
+  .step .name { font-weight:600; }
+  .step .detail { color:var(--muted); font-size:13px; }
+  pre.draft { white-space:pre-wrap; font:14px/1.65 -apple-system,"Segoe UI",sans-serif; margin:0; }
+  .gate { margin-top:14px; padding:12px; border-radius:10px; background:#fffbeb; border:1px solid #fde68a; font-size:13px; color:#92400e; }
+  .actions { display:flex; gap:8px; margin-top:14px; }
+  .pill { display:inline-block; font-size:12px; padding:2px 9px; border-radius:999px; background:#f1f5f9; color:#334155; margin-left:8px; }
+  .done { color:var(--ok); font-weight:600; }
+  ul.art { margin:8px 0 0; padding-left:18px; font-size:14px; }
+  .empty { color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Internal Agent <span class="pill" id="status">idle</span></h1>
+  <div class="sub">Research → findings → draft → <b>human approval</b> → calendar &amp; outbox. Nothing leaves the machine before approval.</div>
+
+  <div class="bar">
+    <input id="topic" value="why enterprise customers churn in the second month" autocomplete="off">
+    <button class="primary" id="run">Run workflow</button>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h2>Steps</h2>
+      <div id="steps"><div class="empty">还没有运行。</div></div>
+    </div>
+    <div class="card">
+      <h2>Draft</h2>
+      <pre class="draft" id="draft"><span class="empty">运行后这里会出现草稿。</span></pre>
+      <div class="gate" id="gate" style="display:none">等待人工审批：批准后才会写邮件、建日程。</div>
+      <div class="actions" id="actions" style="display:none">
+        <button class="primary" id="ok">Approve &amp; send</button>
+        <button class="ghost" id="no">Reject</button>
+      </div>
+      <div id="artifacts" style="display:none">
+        <h2 style="margin-top:18px">Artifacts</h2>
+        <ul class="art" id="artlist"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => (s||'').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function render(st) {
+  $('status').textContent = st.status;
+  if (st.steps && st.steps.length) {
+    $('steps').innerHTML = st.steps.map(s => `
+      <div class="step">
+        <div class="dot ${s.name === 'Draft email' ? 'wait' : ''}"></div>
+        <div><div class="name">${esc(s.name)} <span class="detail">${s.at}</span></div>
+        <div class="detail">${esc(s.detail)}</div></div>
+      </div>`).join('');
+  }
+  if (st.draft) $('draft').textContent = st.draft;
+  const waiting = st.status === 'awaiting_approval';
+  $('gate').style.display = waiting ? 'block' : 'none';
+  $('actions').style.display = waiting ? 'flex' : 'none';
+  const done = st.status === 'done';
+  $('artifacts').style.display = done ? 'block' : 'none';
+  if (done) $('artlist').innerHTML = st.artifacts.map(a => `<li>${esc(a)}</li>`).join('');
+}
+
+async function post(url, body) {
+  const res = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{})});
+  render(await res.json());
+}
+
+$('run').onclick = () => post('/api/run', {topic: $('topic').value});
+$('ok').onclick = () => post('/api/approve');
+$('no').onclick = () => post('/api/reject');
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "e1",
+    "from": "Priya Raghavan <priya@northwind-labs.com>",
+    "subject": "Pricing for a 40-seat rollout",
+    "received": "2026-12-08T07:12:00",
+    "body": "Hi, we are evaluating three vendors for our internal knowledge search and yours is the only one that runs on-prem. We have about 40 seats across two offices and a budget already approved for this quarter. Could you send pricing and a rough timeline? We would like to start a pilot in January."
+  },
+  {
+    "id": "e2",
+    "from": "Marcus Bell <m.bell@atlasindustrial.com>",
+    "subject": "Re: invoice 2026-1187",
+    "received": "2026-12-08T06:40:00",
+    "body": "We renewed in November but the invoice shows 25 seats while our contract says 20. Can you check and reissue? Also our finance team needs the PO number on the PDF."
+  },
+  {
+    "id": "e3",
+    "from": "Dana Whitfield <dana@meridianco.com>",
+    "subject": "This is the third time I am asking",
+    "received": "2026-12-08T05:55:00",
+    "body": "Our connector has been down since Thursday and nobody has replied to my two previous emails. My team cannot search anything. If this is not resolved today I will have to escalate this internally and consider the contract. Please call me back."
+  },
+  {
+    "id": "e4",
+    "from": "newsletter@saasweekly.io",
+    "subject": "The 12 SaaS metrics that matter in 2027",
+    "received": "2026-12-07T22:10:00",
+    "body": "This week: why net revenue retention is the only metric your board cares about, plus a webinar on Tuesday. Unsubscribe here."
+  },
+  {
+    "id": "e5",
+    "from": "Tom Yeo <tom.yeo@brightpath.sg>",
+    "subject": "Question about SSO with Okta",
+    "received": "2026-12-07T18:22:00",
+    "body": "We are on the team plan and want to move to SSO. Does your SAML integration support Okta group push, or do we need SCIM as well? Also, is there a limit on how many identity providers one workspace can have?"
+  },
+  {
+    "id": "e6",
+    "from": "Rachel Nkemelu <rachel@fieldstone.org>",
+    "subject": "Can we get a demo next week?",
+    "received": "2026-12-07T16:05:00",
+    "body": "Our COO saw a demo at a conference and asked me to look into this. We are a 200-person nonprofit and the thing we care about most is document permissions, because we handle grant applications. Are you free Tuesday or Wednesday afternoon?"
+  }
+]

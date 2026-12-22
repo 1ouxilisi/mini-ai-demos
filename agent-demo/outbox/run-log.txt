@@ -1,0 +1,1 @@
+2026-12-08T11:26:33  topic=why enterprise customers churn in the second month  findings=3  approved=yes
